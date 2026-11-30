@@ -1,7 +1,11 @@
 import { CardEntryDetail, DetailedCardEntry } from '~/lib/constants';
 
 const CUSTOM_ART_STORAGE_KEY = 'arcanetable-custom-card-art-v1';
-const MTG_CARD_BUILDER_AJAX = 'https://mtgcardbuilder.com/wp-admin/admin-ajax.php';
+/**
+ * mtgcardbuilder.com gallery search, through our server: their API sends two
+ * Access-Control-Allow-Origin headers, so browsers block calling it directly.
+ */
+const CARD_BUILDER_GALLERY_API = '/api/card-builder-gallery';
 
 export interface CustomCardArtOption {
   id: string;
@@ -131,17 +135,10 @@ export async function fetchGalleryCustomArt(
   const baseName = getGallerySearchName(cardName);
   const searchName =
     options.token && !/\btoken$/i.test(baseName) ? `${baseName} token` : baseName;
-  const formData = new FormData();
-  formData.append('action', 'builder_ajax');
-  formData.append('method', 'search_gallery_cards');
-  formData.append('search', searchName);
-  formData.append('order', 'newest');
-  formData.append('nsfw', '0');
-  formData.append('other', '0');
-  formData.append('cpage', String(page));
+  const params = new URLSearchParams({ search: searchName, order: 'newest', cpage: String(page) });
 
   try {
-    const res = await fetch(MTG_CARD_BUILDER_AJAX, { method: 'POST', body: formData });
+    const res = await fetch(`${CARD_BUILDER_GALLERY_API}?${params}`);
     if (!res.ok) {
       return { data: [], page: 1, total_pages: 0, total_cards: 0 };
     }

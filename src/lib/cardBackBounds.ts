@@ -59,6 +59,7 @@ export function findImageTrimBounds(
   }
 }
 
+
 export type PrintQuality = {
   width: number;
   height: number;
