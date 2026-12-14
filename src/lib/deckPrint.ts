@@ -99,6 +99,9 @@ export function buildPrintDeckCardList(
 function isDoubleFacedForPrint(card: DetailedCardEntry): boolean {
   const faces = card.detail?.card_faces;
   if (!faces || faces.length < 2) return false;
+  // Split, adventure and flip cards (Life // Death) also have two faces, but both are
+  // printed on one image: only a face with its own image is a real back.
+  if (!faces[1]?.image_uris) return false;
   return !!getPrintCardImage(card, 1);
 }
 
