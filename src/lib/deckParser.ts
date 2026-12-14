@@ -78,10 +78,16 @@ export const card = a
       trailingCollector ||
       (setCollector?.length === 2 ? setCollector[1] : undefined);
 
+    // "Sol Ring #499" with no set: a bare collector number is not part of the name
+    // (older deck editor exports wrote it this way).
+    let cardName = name.trim();
+    const bareCollector = cardName.match(/\s+#[0-9]+[a-z]*$/i);
+    if (bareCollector) cardName = cardName.slice(0, bareCollector.index).trimEnd();
+
     let qty = parseInt(rawQty, 10);
     return {
       qty: isNaN(qty) ? 1 : qty,
-      name: name.trim(),
+      name: cardName,
       set: normalizeSetCode(set),
       categories: resolvedCategories,
       collector_number: collector_number || undefined,

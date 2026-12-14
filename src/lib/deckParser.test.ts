@@ -511,3 +511,22 @@ test('parseImportedCardList preserves custom art suffix', () => {
   expect(result.cards[0].collector_number).toBe('263');
   expect(result.cards[0].customArtUrl).toBe(art);
 });
+
+test('parseImportedCardList strips a bare collector number from the name', () => {
+  const { cards } = parseImportedCardList(
+    [
+      '1 Captain America, Team Leader #6 {art:https%3A%2F%2Fexample.com%2Fart.png}',
+      '1 Command Tower #521',
+      '5 Island #294',
+      '1 Ant-Man, Elusive Avenger [msc] #390',
+    ].join('\n'),
+  );
+
+  expect(cards.map(c => [c.qty, c.name, c.set, c.collector_number])).toEqual([
+    [1, 'Captain America, Team Leader', undefined, undefined],
+    [1, 'Command Tower', undefined, undefined],
+    [5, 'Island', undefined, undefined],
+    [1, 'Ant-Man, Elusive Avenger', 'msc', '390'],
+  ]);
+  expect(cards[0].customArtUrl).toBe('https://example.com/art.png');
+});

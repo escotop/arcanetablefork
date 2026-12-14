@@ -40,3 +40,27 @@ test('formatDeckListLine includes custom art suffix', () => {
     }),
   ).toBe(`1 Sol Ring [c21] #263 {art:${encodeURIComponent(url)}}`);
 });
+
+test('formatDeckListLine takes the set from the card detail', () => {
+  expect(
+    formatDeckListLine({
+      id: 'abc',
+      name: 'Command Tower',
+      qty: 1,
+      categories: [],
+      detail: { set: 'msc', collector_number: '521' },
+    } as never),
+  ).toBe('1 Command Tower [msc] #521');
+});
+
+test('formatDeckListLine never writes a collector number without its set', () => {
+  expect(
+    formatDeckListLine({
+      id: 'abc',
+      name: 'Command Tower',
+      qty: 1,
+      categories: [],
+      collector_number: '521',
+    }),
+  ).toBe('1 Command Tower');
+});

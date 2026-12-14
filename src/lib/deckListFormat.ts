@@ -9,11 +9,17 @@ export function getCardCollectorNumber(card: CardEntry | DetailedCardEntry) {
   );
 }
 
+export function getCardSetCode(card: CardEntry | DetailedCardEntry) {
+  return card.set ?? (card as DetailedCardEntry).detail?.set ?? undefined;
+}
+
 export function formatDeckListLine(card: CardEntry | DetailedCardEntry) {
   const parts = [`${card.qty}`, card.name];
-  if (card.set) parts.push(`[${card.set}]`);
+  const set = getCardSetCode(card);
+  if (set) parts.push(`[${set}]`);
   const collectorNumber = getCardCollectorNumber(card);
-  if (collectorNumber) parts.push(`#${collectorNumber}`);
+  // A collector number only identifies a printing together with its set.
+  if (set && collectorNumber) parts.push(`#${collectorNumber}`);
   if (card.customArtUrl?.trim()) {
     parts.push(formatDeckListCustomArtSuffix(card.customArtUrl).trimStart());
   }
